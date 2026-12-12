@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xgo Budget Planner</title>
+<style>
+  *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#0b1220;color:#eaf2ff}
+  header{padding:20px;text-align:center;background:linear-gradient(135deg,#00e5ff,#0057ff)}
+  header h1{margin:0;color:#04121f} header p{margin:6px 0 0;color:#0b2a44}
+  main{max-width:720px;margin:0 auto;padding:16px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .card{background:#13203a;border:1px solid #24406b;border-radius:12px;padding:14px;text-align:center}
+  .card b{font-size:1.4em;display:block} .card span{color:#9fb6d8;font-size:.85em}
+  .good{color:#4ade80}.bad{color:#f87171}
+  form,.box{background:#13203a;border:1px solid #24406b;border-radius:12px;padding:14px;margin:12px 0}
+  label{display:block;margin:8px 0 4px;color:#9fb6d8}
+  input,select,button{width:100%;padding:10px;border-radius:8px;border:1px solid #24406b;background:#0b1526;color:#eaf2ff;font-size:1em}
+  button{background:#00c2e0;color:#04121f;font-weight:700;border:0;cursor:pointer;margin-top:10px}
+  button.secondary{background:transparent;color:#9fb6d8;border:1px solid #24406b}
+  table{width:100%;border-collapse:collapse} td,th{padding:8px;border-bottom:1px solid #24406b;text-align:left}
+  .del{width:auto;padding:4px 10px;margin:0;background:#7f1d1d;color:#fff}
+  .note{font-size:.85em;color:#9fb6d8}
+</style>
+</head>
+<body>
+<header><h1>Xgo Budget Planner</h1><p>Simple weekly budget, in AUD. Your numbers stay on your device.</p></header>
+<main>
+  <div class="cards">
+    <div class="card"><b id="inTotal">$0.00</b><span>Money in</span></div>
+    <div class="card"><b id="outTotal">$0.00</b><span>Money out</span></div>
+    <div class="card"><b id="leftTotal">$0.00</b><span>Left over</span></div>
+  </div>
+  <form id="form">
+    <label for="desc">What is it?</label>
+    <input id="desc" required placeholder="e.g. Pay, Rent, Groceries">
+    <label for="amount">Amount (AUD)</label>
+    <input id="amount" type="number" min="0" step="0.01" required placeholder="0.00">
+    <label for="kind">Type</label>
+    <select id="kind"><option value="in">Money in</option><option value="out">Money out</option></select>
+    <label for="cat">Category</label>
+    <select id="cat"><option>Pay</option><option>Bills</option><option>Food</option><option>Transport</option><option>Health</option><option>Fun</option><option>Other</option></select>
+    <button type="submit">Add entry</button>
+  </form>
+  <div class="box">
+    <label for="goal">Savings goal (AUD, optional)</label>
+    <input id="goal" type="number" min="0" step="1" placeholder="e.g. 500">
+    <p id="goalText" class="note"></p>
+  </div>
+  <div class="box">
+    <h2 style="margin-top:0">Entries</h2>
+    <table><thead><tr><th>What</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="note">Nothing is sent anywhere. No bank login, no account connection — you type the numbers in yourself.</p>
+    <button class="secondary" id="exportBtn" type="button">Download as CSV</button>
+    <button class="secondary" id="clearBtn" type="button">Clear all entries</button>
+  </div>
+</main>
+<script>
+const KEY='xgo_budget_planner_v1';
+let entries=[]; try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n).toFixed(2);
+function render(){
+  const inn=entries.filter(e=>e.kind==='in').reduce((a,e)=>a+Number(e.amount),0);
+  const out=entries.filter(e=>e.kind==='out').reduce((a,e)=>a+Number(e.amount),0);
+  $('inTotal').textContent=money(inn); $('outTotal').textContent=money(out);
+  const left=inn-out; const el=$('leftTotal'); el.textContent=money(left);
+  el.className=left>=0?'good':'bad';
+  $('rows').innerHTML=entries.map((e,i)=>'<tr><td>'+esc(e.desc)+'</td><td>'+esc(e.cat)+'</td><td class="'+(e.kind==='in'?'good':'bad')+'">'+(e.kind==='in'?'+':'-')+money(e.amount)+'</td><td><button class="del" data-i="'+i+'">Delete</button></td></tr>').join('')||'<tr><td colspan="4">No entries yet — add your pay first.</td></tr>';
+  const goal=Number($('goal').value||0);
+  $('goalText').textContent=goal>0?(left>=goal?'Goal reached — well done.':'You need '+money(goal-left)+' more to reach your goal.'):'';
+  localStorage.setItem(KEY,JSON.stringify(entries));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('form').addEventListener('submit',e=>{e.preventDefault();
+  entries.push({desc:$('desc').value.trim(),amount:Number($('amount').value),kind:$('kind').value,cat:$('cat').value});
+  $('desc').value=''; $('amount').value=''; render();});
+$('rows').addEventListener('click',e=>{if(e.target.classList.contains('del')){entries.splice(Number(e.target.dataset.i),1);render();}});
+$('goal').addEventListener('input',render);
+$('clearBtn').addEventListener('click',()=>{if(confirm('Clear all entries?')){entries=[];render();}});
+$('exportBtn').addEventListener('click',()=>{
+  const csv='What,Category,Type,Amount AUD\n'+entries.map(e=>[e.desc,e.cat,e.kind,e.amount].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='xgo-budget.csv'; a.click();});
+render();
+</script>
+</body>
+</html>
