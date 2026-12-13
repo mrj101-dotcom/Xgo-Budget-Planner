@@ -94,3 +94,10 @@ v1.1.2 re-test, 13 Dec 2026: `node --check` pass; jsdom 10/10 pass — page load
 v1.1.3 re-test, 13 Dec 2026: `node --check` pass; jsdom 10/10 pass — page loads, demo log seeded with 2 entries and labelled "Demo log · simulated entries only", add/delete/goal/summary work and are logged, entries persist to localStorage and restore on reload, Clear log works.
 
 v100.0 test, 13 Dec 2026: `node --check` pass; jsdom 43/43 pass — page loads as v100.0 with demo log seeded and labelled, add/edit/delete/search/filter work, zero-amount and invalid bill-day rejected, category cap flags over-budget, savings goal persists, bills add/mark-paid/persist, CSV import adds 1 and skips 1 bad row, week/fortnight navigation and previous-period comparison work, clear-all works, reload restores bills/caps/goal, v1 entries migrate with today's date, 375px layout rules verified (cards stack 2+1, week nav wraps, table scrolls).
+
+---
+© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
+
+## Contribute
+
+Want to help add to this project? See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome via pull request and are licensed to Joel Garland / Xgo — see CONTRIBUTING.md for details.
