@@ -1,30 +1,71 @@
-# Xgo Budget Planner — v1.1.3
+# Xgo Budget Planner — v100.0
 
 Simple weekly budget planner in AUD. Type your money in and money out, see what's left, and set a savings goal.
 
-## What's new in v1.1.3 — Peak Performance upgrade
+## What's new in v100.0 — milestone grouped changelog
+
+### v2.0 — Dated entries and week navigation
+- Every entry now has a date (defaults to today). Totals, summary and the entries table follow the period you are viewing.
+- Week navigation: previous / next week, "This week" jump, and a period label ("Week of 14 Dec 2026 – 20 Dec 2026", weeks start Monday).
+- Old v1 entries are migrated automatically on first load and dated today; nothing is lost.
+
+### v5.0 — Bills due list
+- Add recurring bills with a name, amount and due day of the month (1–31).
+- The list is sorted by next due date and shows the due date, "Due today / Due tomorrow / Due in N days" or "Overdue by N days" in red.
+- Mark a bill paid for the current month (tap again to unmark) and delete bills. Bills survive "Clear all entries".
+
+### v10.0 — Weekly category budgets
+- Set a weekly AUD cap per spending category (Bills, Food, Transport, Health, Fun, Other).
+- A progress bar per capped category shows spent vs cap and flags "over!" in red when spending passes the cap.
+- Caps are saved on your device with everything else.
+
+### v20.0 — Fortnight and all-weeks views, edit and search
+- View switcher: Week, Fortnight (14 days) or All weeks.
+- Comparison line: how much more or less you spent than the previous week or fortnight.
+- Edit any entry (fills the form, "Save changes" / "Cancel edit") instead of delete-and-retype.
+- Search entries by description and filter by category.
+
+### v50.0 — Import, backup and print
+- Import CSV: bring entries back from an exported file (or a matching spreadsheet export); bad rows are counted and skipped, good rows are added.
+- Backup / restore as JSON: download a full backup (entries, bills, caps, goal) and restore it later.
+- Print summary: a print button plus a print stylesheet that hides forms, buttons and the demo log, so the printed page is just totals, summary, spend bars and entries.
+- Savings goal is now saved on your device (it used to be lost on reload) and shows a progress bar.
+
+### v100.0 — Spend bars, validation and polish
+- "Where the money went": a bar per spending category for the period you are viewing, scaled to the biggest category.
+- Validation with plain messages: amount must be more than $0, description required (max 80 characters), valid date, bill due day 1–31. Invalid entries are rejected, never half-saved.
+- Amounts are rounded to cents; storage-full or unavailable storage shows a message and suggests a JSON backup instead of failing silently.
+- Phone layout checked at 375px: totals stack 2 + 1, week navigation wraps, category caps go single-column, the entries table scrolls sideways instead of breaking the page. Desktop keeps the 720px centred layout.
+- No features removed, no price change. All features, demo labelling and honest limits unchanged.
+
+## Earlier versions
+
+### v1.1.3 — Peak Performance upgrade
 - Faster rendering: totals, summary and entries now computed in a single pass over the entries (was 3 filter/reduce passes plus a sort); DOM refs cached once; one table write per render.
 - Storage writes moved out of render() — localStorage is now written synchronously only when entries actually change, so typing a savings goal no longer hits storage on every keystroke.
 - Demo log now builds entries with textContent instead of parsing innerHTML.
 - Smoother touch: `touch-action: manipulation` on buttons/inputs, below-fold panels use `content-visibility: auto` so off-screen paint is skipped.
 - No features removed, no prices changed. All features, demo labelling and honest limits unchanged.
 
-## What's new in v1.1.2
+### v1.1.2
 - 2027-spec polish: glassy cards with soft shadows and rounded corners, tighter header, tabular numbers on totals, larger touch targets (44px), focus-visible outlines, responsive phone + desktop layout, and a small on-screen demo log ("Demo log · simulated entries only", timestamped, capped at 8, with Clear).
 - Privacy note added on screen: entries stay on this device only — nothing is sent anywhere, no account, no tracking.
 - No price change. Demo only; not financial advice.
 
-## What's new in v1.1.1
+### v1.1.1
 - Fix: saving entries no longer throws an error when browser storage is unavailable (e.g. private mode) — the planner keeps working in memory.
 
-## What's new in v1.1
+### v1.1
 - Summary line under the totals: daily average spend and biggest spending category.
 
 ## What it does
-- Add income and expenses with a category (Pay, Bills, Food, Transport, Health, Fun, Other)
-- Live totals: money in, money out, left over (green when positive, red when negative)
-- Optional savings goal with a progress message
-- Delete single entries, clear all, and download your entries as CSV
+- Add income and expenses with a category (Pay, Bills, Food, Transport, Health, Fun, Other) and a date
+- Live totals for the week / fortnight / all weeks you are viewing: money in, money out, left over (green when positive, red when negative)
+- Bills-due list with next due dates, overdue flags and mark-paid
+- Weekly category budgets with over-cap warnings, and a "Where the money went" bar view
+- Optional savings goal with a progress bar (saved on your device)
+- Edit or delete single entries, search and filter, clear all entries
+- Download your entries as CSV, import CSV, back up / restore as JSON, print a summary
 - Everything is saved in your browser only (localStorage) — nothing is sent anywhere
 
 ## What it is NOT
@@ -39,8 +80,8 @@ Open `index.html` in any modern browser. No install, no server, no internet need
 
 ## Plan
 1. Ship as a single-file HTML app (done — `index.html`).
-2. Add a weekly / fortnightly view and a bills-due reminder list.
-3. Add a simple printable summary page.
+2. Add a weekly / fortnightly view and a bills-due reminder list (done — v2.0 / v5.0 / v20.0).
+3. Add a simple printable summary page (done — v50.0).
 4. Optional: a Gumroad listing at the affordable end of the catalogue, once Joel approves the name and price.
 
 ## Status
@@ -51,3 +92,5 @@ Local draft only. Not published, not on GitHub, not on Gumroad. Awaiting Joel's 
 v1.1.2 re-test, 13 Dec 2026: `node --check` pass; jsdom 10/10 pass — page loads, demo log seeded with 2 entries and labelled "Demo log · simulated entries only", core actions work and are logged, Clear log works.
 
 v1.1.3 re-test, 13 Dec 2026: `node --check` pass; jsdom 10/10 pass — page loads, demo log seeded with 2 entries and labelled "Demo log · simulated entries only", add/delete/goal/summary work and are logged, entries persist to localStorage and restore on reload, Clear log works.
+
+v100.0 test, 13 Dec 2026: `node --check` pass; jsdom 43/43 pass — page loads as v100.0 with demo log seeded and labelled, add/edit/delete/search/filter work, zero-amount and invalid bill-day rejected, category cap flags over-budget, savings goal persists, bills add/mark-paid/persist, CSV import adds 1 and skips 1 bad row, week/fortnight navigation and previous-period comparison work, clear-all works, reload restores bills/caps/goal, v1 entries migrate with today's date, 375px layout rules verified (cards stack 2+1, week nav wraps, table scrolls).

@@ -7,23 +7,75 @@
 <style>
   *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#0b1220;color:#eaf2ff;line-height:1.5}
   header{padding:14px 16px;text-align:center;background:linear-gradient(135deg,#00e5ff,#0057ff)}
-  header h1{margin:0;color:#04121f} header p{margin:6px 0 0;color:#0b2a44}
+  header h1{margin:0;color:#04121f;font-size:1.4em} header p{margin:6px 0 0;color:#0b2a44}
   main{max-width:720px;margin:0 auto;padding:16px}
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
   .card{background:rgba(19,32,58,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #24406b;border-radius:18px;padding:14px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
   .card b{font-size:1.4em;display:block} .card span{color:#9fb6d8;font-size:.85em}
-  .good{color:#4ade80}.bad{color:#f87171}
+  .good{color:#4ade80}.bad{color:#f87171}.warn{color:#fbbf24}
   form,.box{background:rgba(19,32,58,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #24406b;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  h2{margin-top:0;font-size:1.05em}
   label{display:block;margin:8px 0 4px;color:#9fb6d8}
   input,select,button{width:100%;padding:10px;border-radius:8px;border:1px solid #24406b;background:#0b1526;color:#eaf2ff;font-size:1em}
   button{background:#00c2e0;color:#04121f;font-weight:700;border:0;cursor:pointer;margin-top:10px}
   button.secondary{background:transparent;color:#9fb6d8;border:1px solid #24406b}
+  button.danger{background:transparent;color:#f87171;border:1px solid #7f1d1d}
   table{width:100%;border-collapse:collapse} td,th{padding:8px;border-bottom:1px solid #24406b;text-align:left}
-  .del{width:auto;padding:4px 10px;margin:0;background:#7f1d1d;color:#fff}
+  .del,.edit{width:auto;padding:4px 10px;margin:0;min-height:36px}
+  .del{background:#7f1d1d;color:#fff} .edit{background:transparent;color:#9fb6d8;border:1px solid #24406b}
   .note{font-size:.85em;color:#9fb6d8}
-  .num{font-variant-numeric:tabular-nums} button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #00e5ff;outline-offset:2px} button{min-height:44px} input,select{min-height:44px} button,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent} .box{content-visibility:auto;contain-intrinsic-size:auto 220px}
-  .demo-log{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:.88em} .demo-log li{padding:7px 0;border-bottom:1px solid #24406b;display:flex;gap:8px} .demo-log time{color:#9fb6d8;flex-shrink:0;font-variant-numeric:tabular-nums} .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .log-head button{width:auto;margin:0;padding:8px 14px;min-height:40px}
-  @media (max-width:600px){main{padding:12px} .cards{grid-template-columns:1fr 1fr}}
+  .num{font-variant-numeric:tabular-nums}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #00e5ff;outline-offset:2px}
+  button{min-height:44px} input,select{min-height:44px} button,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .box{content-visibility:auto;contain-intrinsic-size:auto 220px}
+  .demo-log{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:.88em}
+  .demo-log li{padding:7px 0;border-bottom:1px solid #24406b;display:flex;gap:8px}
+  .demo-log time{color:#9fb6d8;flex-shrink:0;font-variant-numeric:tabular-nums}
+  .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .log-head button{width:auto;margin:0;padding:8px 14px;min-height:40px}
+  .weeknav{display:flex;gap:8px;align-items:center;margin:14px 0}
+  .weeknav button{width:auto;margin:0;flex-shrink:0;padding:8px 12px;min-height:44px}
+  .weeknav .label{flex:1;text-align:center;font-weight:700}
+  .weeknav select{width:auto;flex-shrink:0}
+  .bar-row{display:grid;grid-template-columns:90px 1fr 80px;gap:8px;align-items:center;margin:6px 0;font-size:.9em}
+  .bar-track{background:#0b1526;border:1px solid #24406b;border-radius:6px;height:14px;overflow:hidden}
+  .bar-fill{height:100%;background:#00c2e0;border-radius:6px}
+  .bar-fill.over{background:#f87171}
+  .bar-row .amt{text-align:right;font-variant-numeric:tabular-nums}
+  .bill{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #24406b;flex-wrap:wrap}
+  .bill .bname{flex:1;min-width:120px}
+  .bill .bmeta{color:#9fb6d8;font-size:.88em}
+  .bill button{width:auto;margin:0;padding:4px 10px;min-height:36px}
+  .bill.paid{opacity:.6}
+  .bill.overdue .bmeta{color:#f87171;font-weight:700}
+  .tablewrap{overflow-x:auto}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .filters input,.filters select{flex:1;min-width:140px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  .btnrow button{flex:1;min-width:140px}
+  .err{color:#f87171;font-size:.9em;min-height:1.2em}
+  .goalbar{margin-top:8px}
+  .cap-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cap-grid label{margin:4px 0 2px}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:600px){
+    main{padding:12px}
+    .cards{grid-template-columns:1fr 1fr}
+    .cards .card:last-child{grid-column:1 / -1}
+    .weeknav{flex-wrap:wrap}
+    .weeknav .label{order:-1;flex-basis:100%}
+    .cap-grid{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:76px 1fr 70px}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    header{background:none;color:#000}
+    header h1,header p{color:#000}
+    form,.demo-log,.log-head,.btnrow,#formBox,#billsForm,.filters,.no-print{display:none !important}
+    .box,.card{border:1px solid #999;box-shadow:none;background:#fff;color:#000}
+    .card span,.note{color:#333}
+    main{max-width:100%}
+  }
 </style>
 </head>
 <body>
@@ -34,79 +86,411 @@
     <div class="card"><b id="outTotal" class="num">$0.00</b><span>Money out</span></div>
     <div class="card"><b id="leftTotal" class="num">$0.00</b><span>Left over</span></div>
   </div>
+
+  <div class="weeknav no-print" role="group" aria-label="Period navigation">
+    <button id="prevBtn" type="button" aria-label="Previous period">&lsaquo; Prev</button>
+    <span class="label" id="periodLabel"></span>
+    <button id="nextBtn" type="button" aria-label="Next period">Next &rsaquo;</button>
+    <button id="todayBtn" type="button" class="secondary">This week</button>
+    <select id="viewSel" aria-label="View period">
+      <option value="week">Week</option>
+      <option value="fortnight">Fortnight</option>
+      <option value="all">All weeks</option>
+    </select>
+  </div>
   <p id="summary" class="note" style="text-align:center"></p>
-  <div class="box" aria-label="Demo log"><div class="log-head"><h2 style="margin:0;font-size:1em">Demo log</h2><button class="secondary" id="clearLogBtn" type="button" style="width:auto;margin:0">Clear log</button></div><p class="note" style="margin:4px 0 0">Demo log &middot; simulated entries only</p><ul class="demo-log" id="demoLog"></ul><p class="note">Privacy: your entries stay on this device only (localStorage) &mdash; nothing is sent anywhere, no account, no tracking.</p></div>
-  <form id="form">
+  <p id="compareText" class="note" style="text-align:center"></p>
+
+  <div class="box" aria-label="Demo log"><div class="log-head"><h2 style="margin:0">Demo log</h2><button class="secondary" id="clearLogBtn" type="button">Clear log</button></div><p class="note" style="margin:4px 0 0">Demo log &middot; simulated entries only</p><ul class="demo-log" id="demoLog"></ul><p class="note">Privacy: your entries stay on this device only (localStorage) &mdash; nothing is sent anywhere, no account, no tracking.</p></div>
+
+  <form id="formBox">
+    <h2 id="formTitle" style="margin-top:0">Add entry</h2>
     <label for="desc">What is it?</label>
-    <input id="desc" required placeholder="e.g. Pay, Rent, Groceries">
+    <input id="desc" required maxlength="80" placeholder="e.g. Pay, Rent, Groceries" autocomplete="off">
     <label for="amount">Amount (AUD)</label>
-    <input id="amount" type="number" min="0" step="0.01" required placeholder="0.00">
+    <input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00" inputmode="decimal">
     <label for="kind">Type</label>
     <select id="kind"><option value="in">Money in</option><option value="out">Money out</option></select>
     <label for="cat">Category</label>
     <select id="cat"><option>Pay</option><option>Bills</option><option>Food</option><option>Transport</option><option>Health</option><option>Fun</option><option>Other</option></select>
-    <button type="submit">Add entry</button>
+    <label for="entryDate">Date</label>
+    <input id="entryDate" type="date" required>
+    <p class="err" id="formErr" role="alert"></p>
+    <button type="submit" id="submitBtn">Add entry</button>
+    <button type="button" class="secondary" id="cancelEditBtn" hidden>Cancel edit</button>
   </form>
+
   <div class="box">
-    <label for="goal">Savings goal (AUD, optional)</label>
-    <input id="goal" type="number" min="0" step="1" placeholder="e.g. 500">
+    <h2>Savings goal (AUD, optional)</h2>
+    <label for="goal">Goal amount</label>
+    <input id="goal" type="number" min="0" step="1" placeholder="e.g. 500" inputmode="decimal">
+    <div class="bar-track goalbar" aria-hidden="true"><div class="bar-fill" id="goalFill" style="width:0%"></div></div>
     <p id="goalText" class="note"></p>
   </div>
-  <div class="box">
-    <h2 style="margin-top:0">Entries</h2>
-    <table><thead><tr><th>What</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="rows"></tbody></table>
-    <p class="note">Nothing is sent anywhere. No bank login, no account connection — you type the numbers in yourself.</p>
-    <button class="secondary" id="exportBtn" type="button">Download as CSV</button>
-    <button class="secondary" id="clearBtn" type="button">Clear all entries</button>
+
+  <div class="box" id="spendBox">
+    <h2>Where the money went</h2>
+    <div id="spendBars"></div>
+    <p class="note" id="spendNote"></p>
   </div>
-  <p class="note" style="text-align:center">Xgo Budget Planner v1.1.3 — personal-use tool, demo only. Not financial advice.</p>
+
+  <div class="box" id="capsBox">
+    <h2>Weekly category budgets</h2>
+    <p class="note">Set a weekly cap per category. Spending over the cap is flagged red.</p>
+    <div class="cap-grid" id="capInputs"></div>
+    <div id="capBars" style="margin-top:10px"></div>
+  </div>
+
+  <div class="box" id="billsBox">
+    <h2>Bills due</h2>
+    <div id="billList"></div>
+    <form id="billsForm" style="background:none;border:0;box-shadow:none;padding:0;margin:12px 0 0">
+      <label for="billName">Bill name</label>
+      <input id="billName" maxlength="60" placeholder="e.g. Rent, Phone" autocomplete="off">
+      <label for="billAmount">Amount (AUD)</label>
+      <input id="billAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal">
+      <label for="billDay">Due day of the month (1&ndash;31)</label>
+      <input id="billDay" type="number" min="1" max="31" step="1" placeholder="e.g. 15" inputmode="numeric">
+      <p class="err" id="billErr" role="alert"></p>
+      <button type="submit">Add bill</button>
+    </form>
+  </div>
+
+  <div class="box">
+    <h2>Entries</h2>
+    <div class="filters no-print">
+      <input id="searchInput" type="search" placeholder="Search entries…" aria-label="Search entries" autocomplete="off">
+      <select id="filterCat" aria-label="Filter by category">
+        <option value="">All categories</option><option>Pay</option><option>Bills</option><option>Food</option><option>Transport</option><option>Health</option><option>Fun</option><option>Other</option>
+      </select>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>What</th><th>Category</th><th>Date</th><th>Amount</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="note">Nothing is sent anywhere. No bank login, no account connection — you type the numbers in yourself.</p>
+    <div class="btnrow no-print">
+      <button class="secondary" id="exportBtn" type="button">Download as CSV</button>
+      <button class="secondary" id="importBtn" type="button">Import CSV</button>
+      <button class="secondary" id="backupBtn" type="button">Backup (JSON)</button>
+      <button class="secondary" id="restoreBtn" type="button">Restore (JSON)</button>
+      <button class="secondary" id="printBtn" type="button">Print summary</button>
+      <button class="danger" id="clearBtn" type="button">Clear all entries</button>
+    </div>
+    <input type="file" id="csvFile" accept=".csv,text/csv" class="visually-hidden" tabindex="-1" aria-hidden="true">
+    <input type="file" id="jsonFile" accept=".json,application/json" class="visually-hidden" tabindex="-1" aria-hidden="true">
+  </div>
+  <p class="note" style="text-align:center">Xgo Budget Planner v100.0 — personal-use tool, demo only. Not financial advice.</p>
 </main>
 <script>
-const KEY='xgo_budget_planner_v1';
-let entries=[]; try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
+'use strict';
+/* Xgo Budget Planner v100.0 — single-purpose AUD weekly budget, local only, no bank connection, not financial advice. */
+const KEY='xgo_budget_planner_v2', OLD_KEY='xgo_budget_planner_v1';
+const CATS=['Pay','Bills','Food','Transport','Health','Fun','Other'];
+const SPEND_CATS=['Bills','Food','Transport','Health','Fun','Other'];
 const $=id=>document.getElementById(id);
-// Perf v1.1.3: cache DOM refs once (was re-queried on every render)
-const inEl=$('inTotal'),outEl=$('outTotal'),leftEl=$('leftTotal'),rowsEl=$('rows'),summaryEl=$('summary'),goalEl=$('goal'),goalTextEl=$('goalText');
 const money=n=>'$'+Number(n).toFixed(2);
-// Perf v1.1.3: storage writes moved out of render() — render no longer hits localStorage on every keystroke
-function save(){try{localStorage.setItem(KEY,JSON.stringify(entries));}catch(e){}}
-function render(){
-  // Perf v1.1.3: single pass over entries (was 3 filter/reduce passes + a sort); one innerHTML write, cached refs
-  let inn=0,out=0; const byCat={};
-  for(let i=0;i<entries.length;i++){const e=entries[i],a=Number(e.amount)||0;
-    if(e.kind==='in')inn+=a; else {out+=a; byCat[e.cat]=(byCat[e.cat]||0)+a;}}
-  inEl.textContent=money(inn); outEl.textContent=money(out);
-  const left=inn-out; leftEl.textContent=money(left);
-  leftEl.className=left>=0?'good':'bad';
-  let h='';
-  for(let i=0;i<entries.length;i++){const e=entries[i];
-    h+='<tr><td>'+esc(e.desc)+'</td><td>'+esc(e.cat)+'</td><td class="'+(e.kind==='in'?'good':'bad')+'">'+(e.kind==='in'?'+':'-')+money(e.amount)+'</td><td><button class="del" data-i="'+i+'">Delete</button></td></tr>';}
-  rowsEl.innerHTML=h||'<tr><td colspan="4">No entries yet — add your pay first.</td></tr>';
-  const goal=Number(goalEl.value||0);
-  goalTextEl.textContent=goal>0?(left>=goal?'Goal reached — well done.':'You need '+money(goal-left)+' more to reach your goal.'):'';
-  // v1.1 summary: daily average spend + biggest spending category
-  if(out>0){
-    let bk='',bv=-1; for(const k in byCat){if(byCat[k]>bv){bv=byCat[k];bk=k;}}
-    summaryEl.textContent='Daily average spend: '+money(out/7)+' · Biggest category: '+bk+' ('+money(bv)+')';
-  } else { summaryEl.textContent='No spending yet — add an expense to see your daily average and biggest category.'; }
-}
 const ESCMAP={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
-function esc(s){return String(s).replace(/[&<>"']/g,c=>ESCMAP[c])}
-$('form').addEventListener('submit',e=>{e.preventDefault();
-  const _nk=$('kind').value,_na=Number($('amount').value); entries.push({desc:$('desc').value.trim(),amount:_na,kind:_nk,cat:$('cat').value}); logDemo('Demo entry added: '+(_nk==='in'?'money in':'money out')+' $'+_na.toFixed(2)+' (simulated).');
-  $('desc').value=''; $('amount').value=''; save(); render();});
-$('rows').addEventListener('click',e=>{if(e.target.classList.contains('del')){entries.splice(Number(e.target.dataset.i),1);logDemo('Demo entry deleted (simulated).');save();render();}});
-goalEl.addEventListener('input',render);
-$('clearBtn').addEventListener('click',()=>{if(confirm('Clear all entries?')){entries=[];logDemo('Demo entries cleared (simulated).');save();render();}});
-$('exportBtn').addEventListener('click',()=>{
-  const csv='What,Category,Type,Amount AUD\n'+entries.map(e=>[e.desc,e.cat,e.kind,e.amount].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='xgo-budget.csv'; a.click(); logDemo('Demo CSV downloaded (simulated export).');});
-const __logEl=document.getElementById('demoLog');
-function logDemo(msg){if(!__logEl)return;const li=document.createElement('li');const t=new Date();const p2=n=>String(n).padStart(2,'0');const tm=document.createElement('time');tm.textContent=p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds());const sp=document.createElement('span');sp.textContent=msg;li.append(tm,sp);__logEl.prepend(li);while(__logEl.children.length>8)__logEl.lastChild.remove();} // Perf v1.1.3: textContent, no innerHTML parse
-document.getElementById('clearLogBtn').addEventListener('click',()=>{__logEl.innerHTML='';logDemo('Demo log cleared \u2014 simulated entries only.');});
-logDemo('Demo log started \u2014 simulated entries only.');
-logDemo('Demo totals ready \u2014 no bank connection, demo only.');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>ESCMAP[c]);
+const p2=n=>String(n).padStart(2,'0');
+function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function parseISO(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3]);return (d.getFullYear()===+m[1]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[3])?d:null;}
+function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const dow=(x.getDay()+6)%7;x.setDate(x.getDate()-dow);return x;}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtShort=d=>d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+
+/* ---- state ---- */
+let entries=[], bills=[], caps={}, goal=0;
+let viewMode='week', anchor=mondayOf(new Date()), editIndex=-1;
+function loadJSON(key, fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v==null?fallback:v;}catch(e){return fallback;}}
+function loadAll(){
+  const v2=loadJSON(KEY,null);
+  if(v2){entries=v2.entries||[];bills=v2.bills||[];caps=v2.caps||{};goal=Number(v2.goal)||0;return;}
+  // v1 migration: entries only, undated -> dated today
+  const old=loadJSON(OLD_KEY,[]);
+  if(Array.isArray(old)&&old.length){entries=old.map(e=>({...e,date:iso(new Date())}));save();}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({entries,bills,caps,goal}));}
+  catch(e){logDemo('Could not save — browser storage is full or unavailable. Use Backup (JSON) to keep a copy.');}
+}
+loadAll();
+
+/* ---- cached DOM refs ---- */
+const inEl=$('inTotal'),outEl=$('outTotal'),leftEl=$('leftTotal'),rowsEl=$('rows'),
+  summaryEl=$('summary'),compareEl=$('compareText'),goalEl=$('goal'),goalTextEl=$('goalText'),
+  goalFillEl=$('goalFill'),periodEl=$('periodLabel'),spendEl=$('spendBars'),spendNoteEl=$('spendNote'),
+  capBarsEl=$('capBars'),billListEl=$('billList'),logEl=$('demoLog');
+goalEl.value=goal>0?goal:'';
+
+/* ---- period helpers ---- */
+function periodRange(a,mode){
+  if(mode==='all')return{start:null,end:null,label:'All weeks'};
+  const start=mondayOf(a);
+  const len=mode==='fortnight'?14:7;
+  const end=addDays(start,len-1);
+  return{start,end,label:(mode==='fortnight'?'Fortnight of ':'Week of ')+fmtShort(start)+' – '+fmtShort(end)};
+}
+function inRange(e,range){
+  if(!range.start)return true;
+  const d=parseISO(e.date);if(!d)return true;
+  return d>=range.start&&d<=range.end;
+}
+function periodTotals(range){
+  let inn=0,out=0;const byCat={};
+  for(const e of entries){
+    if(!inRange(e,range))continue;
+    const a=Number(e.amount)||0;
+    if(e.kind==='in')inn+=a;else{out+=a;byCat[e.cat]=(byCat[e.cat]||0)+a;}
+  }
+  return{inn,out,byCat};
+}
+
+/* ---- bills ---- */
+function nextDue(bill,from){
+  const y=from.getFullYear(),m=from.getMonth();
+  let d=new Date(y,m,Math.min(bill.dueDay,new Date(y,m+1,0).getDate()));
+  if(d<from)d=new Date(y,m+1,Math.min(bill.dueDay,new Date(y,m+2,0).getDate()));
+  return d;
+}
+function billStatus(bill){
+  const today=new Date();today.setHours(0,0,0,0);
+  const due=nextDue(bill,today);
+  const days=Math.round((due-today)/86400000);
+  const paidMonth=iso(today).slice(0,7);
+  const paid=bill.paidMonth===paidMonth&&days<=31&&due.getMonth()===today.getMonth();
+  return{due,days,paid};
+}
+
+/* ---- render ---- */
+function render(){
+  const range=periodRange(anchor,viewMode);
+  periodEl.textContent=range.label;
+  const t=periodTotals(range);
+  inEl.textContent=money(t.inn);outEl.textContent=money(t.out);
+  const left=t.inn-t.out;leftEl.textContent=money(left);
+  leftEl.className=left>=0?'good':'bad';
+  // summary: daily average + biggest category
+  const days=range.start?(viewMode==='fortnight'?14:7):Math.max(1,entries.length?7:1);
+  if(t.out>0){
+    let bk='',bv=-1;for(const k in t.byCat){if(t.byCat[k]>bv){bv=t.byCat[k];bk=k;}}
+    summaryEl.textContent='Daily average spend: '+money(t.out/days)+' · Biggest category: '+bk+' ('+money(bv)+')';
+  }else summaryEl.textContent='No spending in this period yet — add an expense to see your daily average and biggest category.';
+  // comparison vs previous period
+  if(range.start){
+    const prevStart=addDays(range.start,viewMode==='fortnight'?-14:-7);
+    const pt=periodTotals({start:prevStart,end:addDays(range.start,-1)});
+    const diff=t.out-pt.out;
+    compareEl.textContent=pt.out>0||t.out>0
+      ?(diff>0?'You spent '+money(diff)+' more than the previous '+(viewMode==='fortnight'?'fortnight':'week')+'.'
+        :diff<0?'You spent '+money(-diff)+' less than the previous '+(viewMode==='fortnight'?'fortnight':'week')+'.'
+        :'Same spending as the previous '+(viewMode==='fortnight'?'fortnight':'week')+'.')
+      :'';
+  }else compareEl.textContent='';
+  // goal (persisted)
+  const g=Number(goal)||0;
+  goalTextEl.textContent=g>0?(left>=g?'Goal reached — well done.':'You need '+money(g-left)+' more to reach your goal.'):'';
+  goalFillEl.style.width=g>0?Math.min(100,Math.max(0,left/g*100))+'%':'0%';
+  // spend bars
+  const maxSpend=Math.max(0,...Object.values(t.byCat));
+  let sh='';
+  for(const c of SPEND_CATS){
+    const v=t.byCat[c]||0;if(v<=0)continue;
+    sh+='<div class="bar-row"><span>'+esc(c)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(v/maxSpend*100)+'%"></div></div><span class="amt">'+money(v)+'</span></div>';
+  }
+  spendEl.innerHTML=sh||'<p class="note">No spending in this period yet.</p>';
+  spendNoteEl.textContent=t.out>0?'Total spent in this period: '+money(t.out)+'.':'';
+  // category budget bars
+  let ch='';
+  for(const c of SPEND_CATS){
+    const cap=Number(caps[c])||0;if(cap<=0)continue;
+    const spent=t.byCat[c]||0;const pct=Math.min(100,Math.round(spent/cap*100));
+    ch+='<div class="bar-row"><span>'+esc(c)+' <span class="note">('+money(cap)+')</span></span><div class="bar-track"><div class="bar-fill'+(spent>cap?' over':'')+'" style="width:'+pct+'%"></div></div><span class="amt'+(spent>cap?' bad':'')+'">'+money(spent)+(spent>cap?' — over!':'')+'</span></div>';
+  }
+  capBarsEl.innerHTML=ch||'<p class="note">No weekly caps set yet — set a cap above to track a category.</p>';
+  // bills
+  const sorted=[...bills].sort((a,b)=>nextDue(a,new Date())-nextDue(b,new Date()));
+  let bh='';
+  for(const b of sorted){
+    const s=billStatus(b);
+    const dueTxt=s.days===0?'Due today':s.days===1?'Due tomorrow':s.days<0?'Overdue by '+(-s.days)+' day'+(-s.days===1?'':'s'):'Due in '+s.days+' days';
+    bh+='<div class="bill'+(s.paid?' paid':'')+(s.days<0&&!s.paid?' overdue':'')+'"><span class="bname">'+esc(b.name)+'</span><span class="bmeta">'+money(b.amount)+' · '+fmtShort(s.due)+' · '+dueTxt+'</span><button type="button" class="secondary bill-paid" data-name="'+esc(b.name)+'">'+(s.paid?'Paid ✓':'Mark paid')+'</button><button type="button" class="del bill-del" data-name="'+esc(b.name)+'">Delete</button></div>';
+  }
+  billListEl.innerHTML=bh||'<p class="note">No bills added yet — add a recurring bill below and it will show when it is due.</p>';
+  // entries table (filtered)
+  const q=($('searchInput').value||'').trim().toLowerCase();
+  const fc=$('filterCat').value;
+  let h='';
+  const shown=entries.map((e,i)=>({e,i})).filter(({e})=>inRange(e,range)&&(!fc||e.cat===fc)&&(!q||e.desc.toLowerCase().includes(q)));
+  for(const {e,i} of shown){
+    h+='<tr><td>'+esc(e.desc)+'</td><td>'+esc(e.cat)+'</td><td class="num">'+esc(e.date||'')+'</td><td class="'+(e.kind==='in'?'good':'bad')+'">'+(e.kind==='in'?'+':'-')+money(e.amount)+'</td><td><button class="edit" data-i="'+i+'">Edit</button> <button class="del" data-i="'+i+'">Delete</button></td></tr>';
+  }
+  rowsEl.innerHTML=h||'<tr><td colspan="5">No entries in this period — add your pay first.</td></tr>';
+}
+
+/* ---- demo log ---- */
+function logDemo(msg){
+  if(!logEl)return;
+  const li=document.createElement('li');const t=new Date();
+  const tm=document.createElement('time');tm.textContent=p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds());
+  const sp=document.createElement('span');sp.textContent=msg;
+  li.append(tm,sp);logEl.prepend(li);
+  while(logEl.children.length>8)logEl.lastChild.remove();
+}
+
+/* ---- entry form ---- */
+$('entryDate').value=iso(new Date());
+function resetForm(){
+  editIndex=-1;$('formTitle').textContent='Add entry';$('submitBtn').textContent='Add entry';
+  $('cancelEditBtn').hidden=true;$('desc').value='';$('amount').value='';$('kind').value='in';$('cat').value='Pay';
+  $('entryDate').value=iso(new Date());$('formErr').textContent='';
+}
+$('formBox').addEventListener('submit',e=>{
+  e.preventDefault();
+  const desc=$('desc').value.trim(),amt=Number($('amount').value),date=$('entryDate').value;
+  if(!desc){$('formErr').textContent='Please enter a description.';return;}
+  if(!isFinite(amt)||amt<=0){$('formErr').textContent='Amount must be more than $0.';return;}
+  if(!parseISO(date)){$('formErr').textContent='Please pick a valid date.';return;}
+  const rec={desc,amount:Math.round(amt*100)/100,kind:$('kind').value,cat:$('cat').value,date};
+  if(editIndex>=0){entries[editIndex]=rec;logDemo('Demo entry updated: '+desc+' $'+amt.toFixed(2)+' (simulated).');}
+  else{entries.push(rec);logDemo('Demo entry added: '+(rec.kind==='in'?'money in':'money out')+' $'+amt.toFixed(2)+' (simulated).');}
+  resetForm();save();render();
+});
+$('cancelEditBtn').addEventListener('click',resetForm);
+rowsEl.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=Number(b.dataset.i);
+  if(b.classList.contains('del')){entries.splice(i,1);logDemo('Demo entry deleted (simulated).');save();render();}
+  else if(b.classList.contains('edit')){
+    const en=entries[i];if(!en)return;editIndex=i;
+    $('formTitle').textContent='Edit entry';$('submitBtn').textContent='Save changes';$('cancelEditBtn').hidden=false;
+    $('desc').value=en.desc;$('amount').value=en.amount;$('kind').value=en.kind;$('cat').value=en.cat;$('entryDate').value=en.date||iso(new Date());
+    if($('formBox').scrollIntoView)$('formBox').scrollIntoView({behavior:'smooth',block:'start'});$('desc').focus();
+  }
+});
+
+/* ---- period navigation ---- */
+$('prevBtn').addEventListener('click',()=>{anchor=addDays(anchor,viewMode==='fortnight'?-14:-7);render();});
+$('nextBtn').addEventListener('click',()=>{anchor=addDays(anchor,viewMode==='fortnight'?14:7);render();});
+$('todayBtn').addEventListener('click',()=>{anchor=mondayOf(new Date());render();});
+$('viewSel').addEventListener('change',e=>{viewMode=e.target.value;anchor=mondayOf(new Date());render();});
+
+/* ---- filters ---- */
+$('searchInput').addEventListener('input',render);
+$('filterCat').addEventListener('change',render);
+
+/* ---- goal (persisted) ---- */
+goalEl.addEventListener('input',()=>{goal=Number(goalEl.value||0);save();render();});
+
+/* ---- category caps ---- */
+(function buildCaps(){
+  const wrap=$('capInputs');
+  for(const c of SPEND_CATS){
+    const lab=document.createElement('label');lab.setAttribute('for','cap-'+c);lab.textContent=c+' cap (AUD/week)';
+    const inp=document.createElement('input');
+    inp.id='cap-'+c;inp.type='number';inp.min='0';inp.step='1';inp.placeholder='No cap';inp.inputMode='decimal';
+    inp.value=caps[c]>0?caps[c]:'';
+    inp.setAttribute('aria-label',c+' weekly budget cap in AUD');
+    inp.addEventListener('input',()=>{caps[c]=Number(inp.value||0);save();render();});
+    const div=document.createElement('div');div.append(lab,inp);wrap.appendChild(div);
+  }
+})();
+
+/* ---- bills ---- */
+$('billsForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('billName').value.trim(),amt=Number($('billAmount').value),day=Number($('billDay').value);
+  if(!name){$('billErr').textContent='Please enter a bill name.';return;}
+  if(!isFinite(amt)||amt<=0){$('billErr').textContent='Amount must be more than $0.';return;}
+  if(!Number.isInteger(day)||day<1||day>31){$('billErr').textContent='Due day must be 1–31.';return;}
+  bills.push({name,amount:Math.round(amt*100)/100,dueDay:day,paidMonth:null});
+  $('billName').value='';$('billAmount').value='';$('billDay').value='';$('billErr').textContent='';
+  logDemo('Demo bill added: '+name+' $'+amt.toFixed(2)+' due day '+day+' (simulated).');
+  save();render();
+});
+billListEl.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const name=b.dataset.name;const idx=bills.findIndex(x=>x.name===name);if(idx<0)return;
+  if(b.classList.contains('bill-del')){bills.splice(idx,1);logDemo('Demo bill deleted (simulated).');}
+  else if(b.classList.contains('bill-paid')){
+    const cur=iso(new Date()).slice(0,7);
+    bills[idx].paidMonth=bills[idx].paidMonth===cur?null:cur;
+    logDemo('Demo bill '+(bills[idx].paidMonth?'marked paid':'marked unpaid')+' (simulated).');
+  }
+  save();render();
+});
+
+/* ---- CSV export / import ---- */
+function toCSV(){
+  return 'What,Category,Type,Amount AUD,Date\n'+entries.map(e=>[e.desc,e.cat,e.kind,e.amount,e.date||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+}
+function downloadFile(name,content,type){
+  const blob=new Blob([content],{type});
+  let url=null;
+  try{url=URL.createObjectURL(blob);}catch(err){url='data:'+type+','+encodeURIComponent(content);}
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();
+  if(url&&url.indexOf('blob:')===0)setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('exportBtn').addEventListener('click',()=>{downloadFile('xgo-budget.csv',toCSV(),'text/csv');logDemo('Demo CSV downloaded (simulated export).');});
+function parseCSV(text){
+  const lines=text.replace(/\r\n?/g,'\n').split('\n').filter(l=>l.trim()!=='');
+  if(!lines.length)return{added:0,skipped:0};
+  const head=lines[0].toLowerCase();
+  const start=head.includes('what')?1:0;
+  let added=0,skipped=0;
+  for(let i=start;i<lines.length;i++){
+    const cols=[];let cur='',inq=false;
+    for(let j=0;j<lines[i].length;j++){
+      const ch=lines[i][j];
+      if(inq){if(ch==='"'){if(lines[i][j+1]==='"'){cur+='"';j++;}else inq=false;}else cur+=ch;}
+      else if(ch==='"')inq=true; else if(ch===','){cols.push(cur);cur='';} else cur+=ch;
+    }
+    cols.push(cur);
+    const [desc,cat,kind,amt,date]=cols.map(c=>(c||'').trim());
+    const amount=Number(amt);
+    if(!desc||!isFinite(amount)||amount<=0||(kind!=='in'&&kind!=='out')){skipped++;continue;}
+    entries.push({desc:desc.slice(0,80),amount:Math.round(amount*100)/100,kind,cat:CATS.includes(cat)?cat:'Other',date:parseISO(date)?date:iso(new Date())});
+    added++;
+  }
+  return{added,skipped};
+}
+$('importBtn').addEventListener('click',()=>$('csvFile').click());
+$('csvFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{const res=parseCSV(String(r.result||''));save();render();logDemo('Demo CSV imported: '+res.added+' added, '+res.skipped+' skipped (simulated).');};
+  r.readAsText(f);e.target.value='';
+});
+
+/* ---- JSON backup / restore ---- */
+$('backupBtn').addEventListener('click',()=>{downloadFile('xgo-budget-backup.json',JSON.stringify({entries,bills,caps,goal},null,2),'application/json');logDemo('Demo JSON backup downloaded (simulated export).');});
+$('restoreBtn').addEventListener('click',()=>$('jsonFile').click());
+$('jsonFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(String(r.result||''));
+      if(!d||!Array.isArray(d.entries))throw new Error('bad backup');
+      entries=d.entries.filter(x=>x&&typeof x.desc==='string'&&isFinite(Number(x.amount)));
+      bills=Array.isArray(d.bills)?d.bills.filter(x=>x&&typeof x.name==='string'):[];caps=d.caps||{};goal=Number(d.goal)||0;
+      goalEl.value=goal>0?goal:'';save();render();logDemo('Demo backup restored: '+entries.length+' entries (simulated).');
+    }catch(err){logDemo('Restore failed — that file is not a valid Xgo Budget backup.');}
+  };
+  r.readAsText(f);e.target.value='';
+});
+
+/* ---- print & clear ---- */
+$('printBtn').addEventListener('click',()=>window.print());
+$('clearBtn').addEventListener('click',()=>{
+  if(confirm('Clear all entries? Bills and budgets are kept.')){entries=[];logDemo('Demo entries cleared (simulated).');save();render();}
+});
+$('clearLogBtn').addEventListener('click',()=>{logEl.innerHTML='';logDemo('Demo log cleared — simulated entries only.');});
+
+logDemo('Demo log started — simulated entries only.');
+logDemo('Demo totals ready — no bank connection, demo only.');
 render();
+
+/* test hooks (no UI effect) */
+window.__xgoBudget={parseCSV,periodRange,mondayOf,nextDue,get entries(){return entries;},get bills(){return bills;},get caps(){return caps;}};
 </script>
 </body>
 </html>
