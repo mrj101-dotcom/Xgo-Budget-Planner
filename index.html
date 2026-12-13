@@ -21,7 +21,7 @@
   table{width:100%;border-collapse:collapse} td,th{padding:8px;border-bottom:1px solid #24406b;text-align:left}
   .del{width:auto;padding:4px 10px;margin:0;background:#7f1d1d;color:#fff}
   .note{font-size:.85em;color:#9fb6d8}
-  .num{font-variant-numeric:tabular-nums} button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #00e5ff;outline-offset:2px} button{min-height:44px} input,select{min-height:44px}
+  .num{font-variant-numeric:tabular-nums} button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #00e5ff;outline-offset:2px} button{min-height:44px} input,select{min-height:44px} button,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent} .box{content-visibility:auto;contain-intrinsic-size:auto 220px}
   .demo-log{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:.88em} .demo-log li{padding:7px 0;border-bottom:1px solid #24406b;display:flex;gap:8px} .demo-log time{color:#9fb6d8;flex-shrink:0;font-variant-numeric:tabular-nums} .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .log-head button{width:auto;margin:0;padding:8px 14px;min-height:40px}
   @media (max-width:600px){main{padding:12px} .cards{grid-template-columns:1fr 1fr}}
 </style>
@@ -59,43 +59,50 @@
     <button class="secondary" id="exportBtn" type="button">Download as CSV</button>
     <button class="secondary" id="clearBtn" type="button">Clear all entries</button>
   </div>
-  <p class="note" style="text-align:center">Xgo Budget Planner v1.1.2 — personal-use tool, demo only. Not financial advice.</p>
+  <p class="note" style="text-align:center">Xgo Budget Planner v1.1.3 — personal-use tool, demo only. Not financial advice.</p>
 </main>
 <script>
 const KEY='xgo_budget_planner_v1';
 let entries=[]; try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
 const $=id=>document.getElementById(id);
+// Perf v1.1.3: cache DOM refs once (was re-queried on every render)
+const inEl=$('inTotal'),outEl=$('outTotal'),leftEl=$('leftTotal'),rowsEl=$('rows'),summaryEl=$('summary'),goalEl=$('goal'),goalTextEl=$('goalText');
 const money=n=>'$'+Number(n).toFixed(2);
+// Perf v1.1.3: storage writes moved out of render() — render no longer hits localStorage on every keystroke
+function save(){try{localStorage.setItem(KEY,JSON.stringify(entries));}catch(e){}}
 function render(){
-  const inn=entries.filter(e=>e.kind==='in').reduce((a,e)=>a+Number(e.amount),0);
-  const out=entries.filter(e=>e.kind==='out').reduce((a,e)=>a+Number(e.amount),0);
-  $('inTotal').textContent=money(inn); $('outTotal').textContent=money(out);
-  const left=inn-out; const el=$('leftTotal'); el.textContent=money(left);
-  el.className=left>=0?'good':'bad';
-  $('rows').innerHTML=entries.map((e,i)=>'<tr><td>'+esc(e.desc)+'</td><td>'+esc(e.cat)+'</td><td class="'+(e.kind==='in'?'good':'bad')+'">'+(e.kind==='in'?'+':'-')+money(e.amount)+'</td><td><button class="del" data-i="'+i+'">Delete</button></td></tr>').join('')||'<tr><td colspan="4">No entries yet — add your pay first.</td></tr>';
-  const goal=Number($('goal').value||0);
-  $('goalText').textContent=goal>0?(left>=goal?'Goal reached — well done.':'You need '+money(goal-left)+' more to reach your goal.'):'';
+  // Perf v1.1.3: single pass over entries (was 3 filter/reduce passes + a sort); one innerHTML write, cached refs
+  let inn=0,out=0; const byCat={};
+  for(let i=0;i<entries.length;i++){const e=entries[i],a=Number(e.amount)||0;
+    if(e.kind==='in')inn+=a; else {out+=a; byCat[e.cat]=(byCat[e.cat]||0)+a;}}
+  inEl.textContent=money(inn); outEl.textContent=money(out);
+  const left=inn-out; leftEl.textContent=money(left);
+  leftEl.className=left>=0?'good':'bad';
+  let h='';
+  for(let i=0;i<entries.length;i++){const e=entries[i];
+    h+='<tr><td>'+esc(e.desc)+'</td><td>'+esc(e.cat)+'</td><td class="'+(e.kind==='in'?'good':'bad')+'">'+(e.kind==='in'?'+':'-')+money(e.amount)+'</td><td><button class="del" data-i="'+i+'">Delete</button></td></tr>';}
+  rowsEl.innerHTML=h||'<tr><td colspan="4">No entries yet — add your pay first.</td></tr>';
+  const goal=Number(goalEl.value||0);
+  goalTextEl.textContent=goal>0?(left>=goal?'Goal reached — well done.':'You need '+money(goal-left)+' more to reach your goal.'):'';
   // v1.1 summary: daily average spend + biggest spending category
-  const outs=entries.filter(e=>e.kind==='out');
-  if(outs.length){
-    const byCat={}; outs.forEach(e=>{byCat[e.cat]=(byCat[e.cat]||0)+Number(e.amount)});
-    const biggest=Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
-    $('summary').textContent='Daily average spend: '+money(out/7)+' · Biggest category: '+biggest[0]+' ('+money(biggest[1])+')';
-  } else { $('summary').textContent='No spending yet — add an expense to see your daily average and biggest category.'; }
-  try{localStorage.setItem(KEY,JSON.stringify(entries));}catch(e){}
+  if(out>0){
+    let bk='',bv=-1; for(const k in byCat){if(byCat[k]>bv){bv=byCat[k];bk=k;}}
+    summaryEl.textContent='Daily average spend: '+money(out/7)+' · Biggest category: '+bk+' ('+money(bv)+')';
+  } else { summaryEl.textContent='No spending yet — add an expense to see your daily average and biggest category.'; }
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const ESCMAP={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>ESCMAP[c])}
 $('form').addEventListener('submit',e=>{e.preventDefault();
   const _nk=$('kind').value,_na=Number($('amount').value); entries.push({desc:$('desc').value.trim(),amount:_na,kind:_nk,cat:$('cat').value}); logDemo('Demo entry added: '+(_nk==='in'?'money in':'money out')+' $'+_na.toFixed(2)+' (simulated).');
-  $('desc').value=''; $('amount').value=''; render();});
-$('rows').addEventListener('click',e=>{if(e.target.classList.contains('del')){entries.splice(Number(e.target.dataset.i),1);logDemo('Demo entry deleted (simulated).');render();}});
-$('goal').addEventListener('input',render);
-$('clearBtn').addEventListener('click',()=>{if(confirm('Clear all entries?')){entries=[];logDemo('Demo entries cleared (simulated).');render();}});
+  $('desc').value=''; $('amount').value=''; save(); render();});
+$('rows').addEventListener('click',e=>{if(e.target.classList.contains('del')){entries.splice(Number(e.target.dataset.i),1);logDemo('Demo entry deleted (simulated).');save();render();}});
+goalEl.addEventListener('input',render);
+$('clearBtn').addEventListener('click',()=>{if(confirm('Clear all entries?')){entries=[];logDemo('Demo entries cleared (simulated).');save();render();}});
 $('exportBtn').addEventListener('click',()=>{
   const csv='What,Category,Type,Amount AUD\n'+entries.map(e=>[e.desc,e.cat,e.kind,e.amount].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='xgo-budget.csv'; a.click(); logDemo('Demo CSV downloaded (simulated export).');});
 const __logEl=document.getElementById('demoLog');
-function logDemo(msg){if(!__logEl)return;const li=document.createElement('li');const t=new Date();const p2=n=>String(n).padStart(2,'0');li.innerHTML='<time>'+p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds())+'</time><span>'+msg+'</span>';__logEl.prepend(li);while(__logEl.children.length>8)__logEl.lastChild.remove();}
+function logDemo(msg){if(!__logEl)return;const li=document.createElement('li');const t=new Date();const p2=n=>String(n).padStart(2,'0');const tm=document.createElement('time');tm.textContent=p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds());const sp=document.createElement('span');sp.textContent=msg;li.append(tm,sp);__logEl.prepend(li);while(__logEl.children.length>8)__logEl.lastChild.remove();} // Perf v1.1.3: textContent, no innerHTML parse
 document.getElementById('clearLogBtn').addEventListener('click',()=>{__logEl.innerHTML='';logDemo('Demo log cleared \u2014 simulated entries only.');});
 logDemo('Demo log started \u2014 simulated entries only.');
 logDemo('Demo totals ready \u2014 no bank connection, demo only.');

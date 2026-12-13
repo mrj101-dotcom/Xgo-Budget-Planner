@@ -1,6 +1,13 @@
-# Xgo Budget Planner — v1.1.2
+# Xgo Budget Planner — v1.1.3
 
 Simple weekly budget planner in AUD. Type your money in and money out, see what's left, and set a savings goal.
+
+## What's new in v1.1.3 — Peak Performance upgrade
+- Faster rendering: totals, summary and entries now computed in a single pass over the entries (was 3 filter/reduce passes plus a sort); DOM refs cached once; one table write per render.
+- Storage writes moved out of render() — localStorage is now written synchronously only when entries actually change, so typing a savings goal no longer hits storage on every keystroke.
+- Demo log now builds entries with textContent instead of parsing innerHTML.
+- Smoother touch: `touch-action: manipulation` on buttons/inputs, below-fold panels use `content-visibility: auto` so off-screen paint is skipped.
+- No features removed, no prices changed. All features, demo labelling and honest limits unchanged.
 
 ## What's new in v1.1.2
 - 2027-spec polish: glassy cards with soft shadows and rounded corners, tighter header, tabular numbers on totals, larger touch targets (44px), focus-visible outlines, responsive phone + desktop layout, and a small on-screen demo log ("Demo log · simulated entries only", timestamped, capped at 8, with Clear).
@@ -42,3 +49,5 @@ Local draft only. Not published, not on GitHub, not on Gumroad. Awaiting Joel's 
 ## Testing
 
 v1.1.2 re-test, 13 Dec 2026: `node --check` pass; jsdom 10/10 pass — page loads, demo log seeded with 2 entries and labelled "Demo log · simulated entries only", core actions work and are logged, Clear log works.
+
+v1.1.3 re-test, 13 Dec 2026: `node --check` pass; jsdom 10/10 pass — page loads, demo log seeded with 2 entries and labelled "Demo log · simulated entries only", add/delete/goal/summary work and are logged, entries persist to localStorage and restore on reload, Clear log works.
