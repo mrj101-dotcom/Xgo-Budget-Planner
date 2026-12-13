@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xgo Budget Planner</title>
 <style>
-  *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#0b1220;color:#eaf2ff}
-  header{padding:20px;text-align:center;background:linear-gradient(135deg,#00e5ff,#0057ff)}
+  *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#0b1220;color:#eaf2ff;line-height:1.5}
+  header{padding:14px 16px;text-align:center;background:linear-gradient(135deg,#00e5ff,#0057ff)}
   header h1{margin:0;color:#04121f} header p{margin:6px 0 0;color:#0b2a44}
   main{max-width:720px;margin:0 auto;padding:16px}
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
-  .card{background:#13203a;border:1px solid #24406b;border-radius:12px;padding:14px;text-align:center}
+  .card{background:rgba(19,32,58,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #24406b;border-radius:18px;padding:14px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
   .card b{font-size:1.4em;display:block} .card span{color:#9fb6d8;font-size:.85em}
   .good{color:#4ade80}.bad{color:#f87171}
-  form,.box{background:#13203a;border:1px solid #24406b;border-radius:12px;padding:14px;margin:12px 0}
+  form,.box{background:rgba(19,32,58,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #24406b;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
   label{display:block;margin:8px 0 4px;color:#9fb6d8}
   input,select,button{width:100%;padding:10px;border-radius:8px;border:1px solid #24406b;background:#0b1526;color:#eaf2ff;font-size:1em}
   button{background:#00c2e0;color:#04121f;font-weight:700;border:0;cursor:pointer;margin-top:10px}
@@ -21,16 +21,21 @@
   table{width:100%;border-collapse:collapse} td,th{padding:8px;border-bottom:1px solid #24406b;text-align:left}
   .del{width:auto;padding:4px 10px;margin:0;background:#7f1d1d;color:#fff}
   .note{font-size:.85em;color:#9fb6d8}
+  .num{font-variant-numeric:tabular-nums} button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #00e5ff;outline-offset:2px} button{min-height:44px} input,select{min-height:44px}
+  .demo-log{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:.88em} .demo-log li{padding:7px 0;border-bottom:1px solid #24406b;display:flex;gap:8px} .demo-log time{color:#9fb6d8;flex-shrink:0;font-variant-numeric:tabular-nums} .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .log-head button{width:auto;margin:0;padding:8px 14px;min-height:40px}
+  @media (max-width:600px){main{padding:12px} .cards{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<header><h1>Xgo Budget Planner</h1><p>Simple weekly budget, in AUD. Your numbers stay on your device.</p></header>
+<header><h1><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04121f" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20M16 15h2"/></svg> Xgo Budget Planner</h1><p>Simple weekly budget, in AUD. Your numbers stay on your device.</p></header>
 <main>
   <div class="cards">
-    <div class="card"><b id="inTotal">$0.00</b><span>Money in</span></div>
-    <div class="card"><b id="outTotal">$0.00</b><span>Money out</span></div>
-    <div class="card"><b id="leftTotal">$0.00</b><span>Left over</span></div>
+    <div class="card"><b id="inTotal" class="num">$0.00</b><span>Money in</span></div>
+    <div class="card"><b id="outTotal" class="num">$0.00</b><span>Money out</span></div>
+    <div class="card"><b id="leftTotal" class="num">$0.00</b><span>Left over</span></div>
   </div>
+  <p id="summary" class="note" style="text-align:center"></p>
+  <div class="box" aria-label="Demo log"><div class="log-head"><h2 style="margin:0;font-size:1em">Demo log</h2><button class="secondary" id="clearLogBtn" type="button" style="width:auto;margin:0">Clear log</button></div><p class="note" style="margin:4px 0 0">Demo log &middot; simulated entries only</p><ul class="demo-log" id="demoLog"></ul><p class="note">Privacy: your entries stay on this device only (localStorage) &mdash; nothing is sent anywhere, no account, no tracking.</p></div>
   <form id="form">
     <label for="desc">What is it?</label>
     <input id="desc" required placeholder="e.g. Pay, Rent, Groceries">
@@ -54,6 +59,7 @@
     <button class="secondary" id="exportBtn" type="button">Download as CSV</button>
     <button class="secondary" id="clearBtn" type="button">Clear all entries</button>
   </div>
+  <p class="note" style="text-align:center">Xgo Budget Planner v1.1.2 — personal-use tool, demo only. Not financial advice.</p>
 </main>
 <script>
 const KEY='xgo_budget_planner_v1';
@@ -69,18 +75,30 @@ function render(){
   $('rows').innerHTML=entries.map((e,i)=>'<tr><td>'+esc(e.desc)+'</td><td>'+esc(e.cat)+'</td><td class="'+(e.kind==='in'?'good':'bad')+'">'+(e.kind==='in'?'+':'-')+money(e.amount)+'</td><td><button class="del" data-i="'+i+'">Delete</button></td></tr>').join('')||'<tr><td colspan="4">No entries yet — add your pay first.</td></tr>';
   const goal=Number($('goal').value||0);
   $('goalText').textContent=goal>0?(left>=goal?'Goal reached — well done.':'You need '+money(goal-left)+' more to reach your goal.'):'';
-  localStorage.setItem(KEY,JSON.stringify(entries));
+  // v1.1 summary: daily average spend + biggest spending category
+  const outs=entries.filter(e=>e.kind==='out');
+  if(outs.length){
+    const byCat={}; outs.forEach(e=>{byCat[e.cat]=(byCat[e.cat]||0)+Number(e.amount)});
+    const biggest=Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
+    $('summary').textContent='Daily average spend: '+money(out/7)+' · Biggest category: '+biggest[0]+' ('+money(biggest[1])+')';
+  } else { $('summary').textContent='No spending yet — add an expense to see your daily average and biggest category.'; }
+  try{localStorage.setItem(KEY,JSON.stringify(entries));}catch(e){}
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('form').addEventListener('submit',e=>{e.preventDefault();
-  entries.push({desc:$('desc').value.trim(),amount:Number($('amount').value),kind:$('kind').value,cat:$('cat').value});
+  const _nk=$('kind').value,_na=Number($('amount').value); entries.push({desc:$('desc').value.trim(),amount:_na,kind:_nk,cat:$('cat').value}); logDemo('Demo entry added: '+(_nk==='in'?'money in':'money out')+' $'+_na.toFixed(2)+' (simulated).');
   $('desc').value=''; $('amount').value=''; render();});
-$('rows').addEventListener('click',e=>{if(e.target.classList.contains('del')){entries.splice(Number(e.target.dataset.i),1);render();}});
+$('rows').addEventListener('click',e=>{if(e.target.classList.contains('del')){entries.splice(Number(e.target.dataset.i),1);logDemo('Demo entry deleted (simulated).');render();}});
 $('goal').addEventListener('input',render);
-$('clearBtn').addEventListener('click',()=>{if(confirm('Clear all entries?')){entries=[];render();}});
+$('clearBtn').addEventListener('click',()=>{if(confirm('Clear all entries?')){entries=[];logDemo('Demo entries cleared (simulated).');render();}});
 $('exportBtn').addEventListener('click',()=>{
   const csv='What,Category,Type,Amount AUD\n'+entries.map(e=>[e.desc,e.cat,e.kind,e.amount].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='xgo-budget.csv'; a.click();});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='xgo-budget.csv'; a.click(); logDemo('Demo CSV downloaded (simulated export).');});
+const __logEl=document.getElementById('demoLog');
+function logDemo(msg){if(!__logEl)return;const li=document.createElement('li');const t=new Date();const p2=n=>String(n).padStart(2,'0');li.innerHTML='<time>'+p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds())+'</time><span>'+msg+'</span>';__logEl.prepend(li);while(__logEl.children.length>8)__logEl.lastChild.remove();}
+document.getElementById('clearLogBtn').addEventListener('click',()=>{__logEl.innerHTML='';logDemo('Demo log cleared \u2014 simulated entries only.');});
+logDemo('Demo log started \u2014 simulated entries only.');
+logDemo('Demo totals ready \u2014 no bank connection, demo only.');
 render();
 </script>
 </body>
