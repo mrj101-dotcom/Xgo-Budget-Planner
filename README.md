@@ -1,4 +1,4 @@
-# Xgo Budget Planner — v100.0
+# Xgo Budget Planner — v1000.0
 
 Simple weekly budget planner in AUD. Type your money in and money out, see what's left, and set a savings goal.
 
@@ -101,3 +101,38 @@ v100.0 test, 13 Dec 2026: `node --check` pass; jsdom 43/43 pass — page loads a
 ## Contribute
 
 Want to help add to this project? See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome via pull request and are licensed to Joel Garland / Xgo — see CONTRIBUTING.md for details.
+
+## New specifications upgrade — v1000.0 (28 Dec 2026)
+
+Upgraded locally to the Xgo new specifications: version label **v1000.0** shown in the app, a left-hand scrolling icon rail (every button scrolls to the top, a section, or the help/limits section), phone-first responsive layout with no horizontal overflow at 390px, dark terminal professional design, and honest demo/starter limits stated in-app and here. This package stays separate and single-purpose.
+
+### How to use
+
+Open `index.html` in a browser (phone or desktop) — no build step.
+
+1. Add money-in and money-out entries with a description, amount, category and date.
+2. Move between weeks (or switch to Fortnight/All weeks) to see totals and what is left.
+3. Set a savings goal and weekly category caps, and add recurring bills with due days.
+4. Search/filter entries, then export CSV or a JSON backup, or print the summary.
+
+### Honest limits
+
+Personal budgeting starter in AUD using figures you type in — demo entries are examples only. It is not financial advice, does not connect to any bank, and totals are only as accurate as your entries.
+
+### Local & privacy
+
+Local only: entries, bills, caps and goal stay in this browser (localStorage). No account, no bank connection and no network calls; backups download to your device.
+
+### Guide & promo
+
+Step-by-step guide picture: `guide.png`. Promo video: `promo.mp4`. Both are referenced for the GitHub package where they exist; they are not added by this local upgrade.
+
+### Tests
+
+Run `node test.js` (Node with jsdom available). All checks must pass with 0 JS errors before this package is called upgraded.
+
+### Permission rules & licence
+
+Ask first / open an issue before coding. Pull requests only, at least one approval, and moelzy merges. Publishing to GitHub/Gumroad needs moelzy's approval, in batches, with live links sent per section — do not push, delete, merge, or change visibility/licences without that approval.
+
+© Joel Garland / Xgo — All Rights Reserved. Do not copy, redistribute or use commercially without permission.
